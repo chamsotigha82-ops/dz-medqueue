@@ -1,0 +1,20 @@
+@startuml state-ticket
+!include _style.iuml
+title Ticket life cycle
+hide empty description
+
+[*] --> EN_ATTENTE : ticket taken [day PLANNED or OPEN]
+EN_ATTENTE --> APPELE : call next\n[day OPEN, first in queue,\nno current patient]
+APPELE --> EN_CONSULTATION : start [actor is doctor]
+APPELE --> ABSENT : mark absent [actor is staff]
+EN_CONSULTATION --> TERMINE : finish [actor is doctor]
+TERMINE --> [*]
+ABSENT --> [*]
+
+note right of EN_ATTENTE
+  Every transition not drawn is forbidden
+  and returns HTTP 409.
+  Marking a waiting ticket urgent
+  changes its priority, not its state.
+end note
+@enduml

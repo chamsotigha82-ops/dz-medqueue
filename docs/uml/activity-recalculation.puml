@@ -1,0 +1,27 @@
+@startuml activity-recalculation
+!include _style.iuml
+title Cascading recalculation of estimated times
+start
+:Load the day and its tickets;
+if (Day is CLOSED?) then (yes)
+  :Return no estimates;
+  stop
+endif
+:start = later of now and opening time;
+if (A ticket is APPELE?) then (yes)
+  :elapsed = start + its full duration;
+elseif (A ticket is EN_CONSULTATION?) then (yes)
+  :remaining = max(0, duration - time spent);
+  :elapsed = start + remaining;
+else (no)
+  :elapsed = start;
+endif
+:Keep only EN_ATTENTE tickets\n(ABSENT and TERMINE drop out);
+:Sort: urgent first by urgent_at,\nthen the others by number;
+while (Next ticket in queue?) is (yes)
+  :estimate of ticket = elapsed;
+  :elapsed = elapsed + ticket duration;
+endwhile (no)
+:Return the estimates;
+stop
+@enduml

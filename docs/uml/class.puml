@@ -1,0 +1,81 @@
+@startuml class
+!include _style.iuml
+hide empty methods
+
+enum Role {
+  PATIENT
+  SECRETARY
+  DOCTOR
+}
+enum DayStatus {
+  PLANNED
+  OPEN
+  CLOSED
+}
+enum TicketStatus {
+  EN_ATTENTE
+  APPELE
+  EN_CONSULTATION
+  TERMINE
+  ABSENT
+}
+
+class User {
+  +id: int
+  +full_name: str
+  +email: str {unique}
+  +password_hash: str
+  +role: Role
+  +created_at: datetime
+}
+class Specialty {
+  +id: int
+  +code: str {unique}
+  +name: str
+  +average_duration_min: int
+}
+class Cabinet {
+  +id: int
+  +name: str
+}
+class VisitReason {
+  +code: str {PK}
+  +label: str
+  +duration_min: int
+  +is_urgent: bool
+}
+class ConsultationDay {
+  +id: int
+  +date: date {unique}
+  +opens_at: time
+  +status: DayStatus
+  +last_number: int
+  +open()
+  +close()
+  +next_number(): int
+}
+class Ticket {
+  +id: int
+  +number: int
+  +walk_in_name: str [0..1]
+  +is_urgent: bool
+  +urgent_at: datetime [0..1]
+  +status: TicketStatus
+  +qr_token: str {unique}
+  +created_at: datetime
+  +called_at: datetime [0..1]
+  +started_at: datetime [0..1]
+  +finished_at: datetime [0..1]
+  +absent_at: datetime [0..1]
+  +transition_to(target: TicketStatus)
+  +mark_urgent()
+}
+
+User -- Role
+ConsultationDay -- DayStatus
+Ticket -- TicketStatus
+Specialty "1" <-- "0..*" Cabinet : practises
+ConsultationDay "1" *-- "0..*" Ticket : contains
+User "0..1" <-- "0..*" Ticket : belongs to patient
+VisitReason "1" <-- "0..*" Ticket : motivated by
+@enduml

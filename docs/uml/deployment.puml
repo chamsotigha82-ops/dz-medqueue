@@ -1,0 +1,31 @@
+@startuml deployment
+!include _style.iuml
+title Deployment and components
+node "Client device" {
+  node "Web browser" {
+    component "React single-page app" as SPA
+  }
+}
+node "Vercel" {
+  artifact "Static frontend build" as STATIC
+}
+node "Render (free web service)" {
+  node "Uvicorn" {
+    component "REST routes" as REST
+    component "WebSocket hub" as WS
+    component "Services\n(queue, state, estimates)" as SVC
+    component "Repositories\n(SQLAlchemy)" as REPO
+  }
+}
+node "Neon" {
+  database "PostgreSQL" as DB
+}
+
+SPA ..> STATIC : HTTPS (download)
+SPA --> REST : HTTPS / REST (JSON, JWT)
+SPA --> WS : WSS
+REST --> SVC
+REST ..> WS : notify after commit
+SVC --> REPO
+REPO --> DB : TLS / PostgreSQL protocol
+@enduml
