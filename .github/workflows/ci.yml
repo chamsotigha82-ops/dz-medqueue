@@ -39,7 +39,7 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
-      - run: npm install
+      - run: npm ci
       - name: Format check
         run: npm run format:check
       - name: Lint

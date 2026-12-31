@@ -1,0 +1,42 @@
+@startuml use-case
+!include _style.iuml
+left to right direction
+actor Patient
+actor Secretary
+actor Doctor
+actor "Staff" as Staff
+Secretary -up-|> Staff
+Doctor -up-|> Staff
+
+rectangle "DZ-MedQueue (MVP)" {
+  usecase "Register" as UC1
+  usecase "Sign in" as UC2
+  usecase "Take a ticket online" as UC3
+  usecase "Follow own ticket,\nestimated time and QR code" as UC4
+  usecase "Manage consultation day\n(create, open, close)" as UC5
+  usecase "Add walk-in ticket" as UC6
+  usecase "Watch live queue dashboard" as UC7
+  usecase "Call next patient" as UC8
+  usecase "Mark patient absent" as UC9
+  usecase "Add or upgrade\nan emergency" as UC10
+  usecase "Start and finish\nconsultation" as UC11
+  usecase "Recalculate estimated times" as UC12
+}
+
+Patient --> UC1
+Patient --> UC2
+Patient --> UC3
+Patient --> UC4
+Staff --> UC2
+Staff --> UC7
+Staff --> UC8
+Staff --> UC9
+Staff --> UC10
+Secretary --> UC5
+Secretary --> UC6
+Doctor --> UC11
+
+UC3 ..> UC12 : <<include>>
+UC9 ..> UC12 : <<include>>
+UC10 ..> UC12 : <<include>>
+@enduml

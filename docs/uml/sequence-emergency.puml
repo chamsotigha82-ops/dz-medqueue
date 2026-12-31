@@ -1,0 +1,44 @@
+@startuml sequence-emergency
+!include _style.iuml
+title Emergency insertion and cascading recalculation
+actor Secretary
+participant "React app" as UI
+participant "API route" as API
+participant "Queue service" as SVC
+database "PostgreSQL" as DB
+participant "Patient apps" as P
+
+Secretary -> UI : add emergency (name)
+UI -> API : POST /days/{id}/emergencies (JWT)
+alt missing or expired token
+  API --> UI : 401
+else role is not staff
+  API --> UI : 403
+else invalid body
+  API --> UI : 422
+else authorised and valid
+  API -> SVC : add_emergency(day, name)
+  SVC -> DB : BEGIN; SELECT day FOR UPDATE
+  DB --> SVC : day row (locked)
+  alt day not found
+    SVC -> DB : ROLLBACK
+    API --> UI : 404
+  else day is CLOSED
+    SVC -> DB : ROLLBACK
+    API --> UI : 409
+  else day is PLANNED or OPEN
+    SVC -> DB : INSERT ticket (urgent, next number)
+    SVC -> DB : UPDATE day.last_number; COMMIT
+    SVC -> SVC : order queue, compute estimates
+    API --> UI : 201 ticket
+    API ->> P : WebSocket "queue changed"
+    P -> API : GET /tickets/me (JWT)
+    API -> SVC : estimate(ticket)
+    SVC -> DB : read day queue
+    API --> P : new estimated time
+  end
+end
+opt WebSocket disconnected
+  P -> API : poll every 15 s
+end
+@enduml
